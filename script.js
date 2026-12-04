@@ -185,14 +185,14 @@ const journeyCurrent=document.querySelector('#journey-current');
 const journeyTotal=document.querySelector('#journey-total');
 const journeyProgress=document.querySelector('#journey-progress');
 if(journeyStage&&journeyCards.length&&journeyCaption){
-  let journeyIndex=0,journeyPointerX=0,journeyPointerTime=0,journeyDragging=false,journeyWasDragged=false,journeyDragDelta=0,journeyCaptureTarget=null,journeyWheelDelta=0,journeyWheelTimer=0;
+  let journeyIndex=0,journeyPointerX=0,journeyPointerTime=0,journeyPointerId=null,journeyDragging=false,journeyWasDragged=false,journeyDragDelta=0,journeyCaptureTarget=null,journeyClickGuardTimer=0,journeyWheelDelta=0,journeyWheelTimer=0;
   const wrapJourneyIndex=index=>((Math.round(index)%journeyCards.length)+journeyCards.length)%journeyCards.length;
   const journeyMetrics=()=>{
-    const mobile=innerWidth<=620;
+    const mobile=matchMedia('(max-width: 620px)').matches;
     const cardWidth=parseFloat(getComputedStyle(journeyCards[0]).width)||240;
     const stageWidth=journeyStage.clientWidth||innerWidth;
-    const angleStep=200/journeyCards.length;
-    const radius=mobile?Math.min(stageWidth*.48,cardWidth*1.05):Math.min(stageWidth*.47,cardWidth*2.2);
+    const angleStep=(mobile?360:200)/journeyCards.length;
+    const radius=mobile?Math.min(stageWidth*.8,cardWidth*1.35):Math.min(stageWidth*.47,cardWidth*2.2);
     const stepPixels=Math.max(56,radius*angleStep*Math.PI/180);
     return{mobile,angleStep,radius,stepPixels};
   };
@@ -245,6 +245,8 @@ if(journeyStage&&journeyCards.length&&journeyCaption){
     if(journeyWasDragged){journeyWasDragged=false;return}
     showJourney(i);
   }));
+  document.querySelector('[data-journey-prev]')?.addEventListener('click',()=>showJourney(journeyIndex-1));
+  document.querySelector('[data-journey-next]')?.addEventListener('click',()=>showJourney(journeyIndex+1));
   journeyStage.addEventListener('keydown',event=>{
     if(event.key==='ArrowLeft'||event.key==='ArrowRight'){
       event.preventDefault();showJourney(journeyIndex+(event.key==='ArrowRight'?1:-1));
@@ -254,14 +256,15 @@ if(journeyStage&&journeyCards.length&&journeyCaption){
     }
   });
   journeyStage.addEventListener('pointerdown',event=>{
-    if(event.button!==0||event.target.closest('button,a'))return;
+    if(!event.isPrimary||event.button!==0||event.target.closest('button,a'))return;
+    clearTimeout(journeyClickGuardTimer);
     clearTimeout(journeyWheelTimer);journeyWheelDelta=0;journeyStage.classList.remove('is-dragging');
-    journeyDragging=true;journeyWasDragged=false;journeyPointerX=event.clientX;journeyPointerTime=performance.now();journeyDragDelta=0;
+    journeyDragging=true;journeyWasDragged=false;journeyPointerId=event.pointerId;journeyPointerX=event.clientX;journeyPointerTime=performance.now();journeyDragDelta=0;
     journeyCaptureTarget=event.target.closest('[data-journey-card]')||journeyStage;
     journeyCaptureTarget.setPointerCapture?.(event.pointerId);
   });
   journeyStage.addEventListener('pointermove',event=>{
-    if(!journeyDragging)return;
+    if(!journeyDragging||event.pointerId!==journeyPointerId)return;
     journeyDragDelta=event.clientX-journeyPointerX;
     if(Math.abs(journeyDragDelta)>4){
       journeyWasDragged=Math.abs(journeyDragDelta)>8;
@@ -271,8 +274,9 @@ if(journeyStage&&journeyCards.length&&journeyCaption){
     }
   });
   journeyStage.addEventListener('pointerup',event=>{
-    if(!journeyDragging)return;
+    if(!journeyDragging||event.pointerId!==journeyPointerId)return;
     journeyDragging=false;
+    journeyPointerId=null;
     const delta=event.clientX-journeyPointerX;
     const elapsed=Math.max(1,performance.now()-journeyPointerTime);
     const velocity=delta/elapsed;
@@ -282,13 +286,18 @@ if(journeyStage&&journeyCards.length&&journeyCaption){
     if(Math.abs(projected)>stepPixels*.3&&movement===0)movement=Math.sign(projected);
     movement=Math.max(-3,Math.min(3,movement));
     journeyStage.classList.remove('is-dragging');
-    if(Math.abs(delta)>8){journeyWasDragged=true;setTimeout(()=>{journeyWasDragged=false},180)}
+    if(Math.abs(delta)>8){
+      journeyWasDragged=true;
+      journeyClickGuardTimer=setTimeout(()=>{journeyWasDragged=false},180);
+    }
     if(movement)showJourney(journeyIndex-movement);
     else renderJourney(journeyIndex);
     journeyDragDelta=0;journeyCaptureTarget=null;
   });
-  journeyStage.addEventListener('pointercancel',()=>{
-    journeyDragging=false;journeyStage.classList.remove('is-dragging');journeyDragDelta=0;journeyCaptureTarget=null;renderJourney(journeyIndex);
+  journeyStage.addEventListener('pointercancel',event=>{
+    if(!journeyDragging||event.pointerId!==journeyPointerId)return;
+    journeyDragging=false;journeyPointerId=null;journeyWasDragged=false;clearTimeout(journeyClickGuardTimer);
+    journeyStage.classList.remove('is-dragging');journeyDragDelta=0;journeyCaptureTarget=null;renderJourney(journeyIndex);
   });
   journeyStage.addEventListener('wheel',event=>{
     if(event.ctrlKey||journeyDragging)return;

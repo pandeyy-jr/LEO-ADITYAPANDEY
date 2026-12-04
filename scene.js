@@ -37,14 +37,11 @@
   };
 
   function resize() {
-    const bounds = visual.getBoundingClientRect();
-    width = Math.max(1, bounds.width);
-    height = Math.max(1, bounds.height);
+    width = Math.max(1, visual.clientWidth);
+    height = Math.max(1, visual.clientHeight);
     dpr = Math.min(window.devicePixelRatio || 1, 1.6);
     canvas.width = Math.round(width * dpr);
     canvas.height = Math.round(height * dpr);
-    canvas.style.width = `${width}px`;
-    canvas.style.height = `${height}px`;
     context.setTransform(dpr, 0, 0, dpr, 0, 0);
     [portraitLayer, lionLayer, pointerMask, scrollMask, combinedMask].forEach(setLayerSize);
     lastScrollProgress = -1;
@@ -192,7 +189,10 @@
   visual.addEventListener('pointermove', event => {
     if (event.pointerType === 'touch') return;
     const bounds = visual.getBoundingClientRect();
-    const next = { x: event.clientX - bounds.left, y: event.clientY - bounds.top };
+    const next = {
+      x: (event.clientX - bounds.left) * width / Math.max(1, bounds.width),
+      y: (event.clientY - bounds.top) * height / Math.max(1, bounds.height)
+    };
     const radius = Math.max(42, Math.min(104, Math.min(width, height) * 0.105));
     if (lastPointer) paintStroke(pointerMask.context, lastPointer, next, radius, 0.96);
     else stamp(pointerMask.context, next.x, next.y, radius, next.x, 0.96);
@@ -216,7 +216,11 @@
     });
   }
   window.addEventListener('scroll', queueScrollUpdate, { passive: true });
-  window.addEventListener('resize', resize, { passive: true });
+  if ('ResizeObserver' in window) {
+    new ResizeObserver(resize).observe(visual);
+  } else {
+    window.addEventListener('resize', resize, { passive: true });
+  }
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) {
       cancelAnimationFrame(frame);

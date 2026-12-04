@@ -705,3 +705,15 @@ body.has-footer-reveal .contact-section.is-visible .footer-social:nth-child(4){t
   .contact-button,.contact-button b,.footer-social,.footer-social-icon,.footer-social-arrow{transition:none!important}
   body.has-footer-reveal .contact-copy,body.has-footer-reveal .contact-portrait img,body.has-footer-reveal .footer-social{opacity:1!important;transform:none!important;clip-path:none!important}
 }
+
+.journey-arrow{display:none}
+.journey-arrow:focus-visible{outline:2px solid var(--lime);outline-offset:3px}
+@media(max-width:620px){
+  .hero-visual{width:100%;max-width:none}
+  .journey-controls{grid-template-columns:auto minmax(36px,1fr) 34px 34px;align-items:center;gap:8px}
+  .journey-arrow{display:grid;place-items:center;width:34px;height:34px;border:1px solid #ffffff59;border-radius:50%;background:#171a14;color:var(--paper);font-size:17px;cursor:pointer;touch-action:manipulation}
+  .journey-hint{grid-column:1/-1;justify-self:start;max-width:100%;font-size:6px;line-height:1.5;text-align:left}
+  .milestone-grid{overscroll-behavior-x:contain}
+  .milestone-card{will-change:auto}
+  .milestone-grid.is-dragging .milestone-card{will-change:transform,opacity}
+}
