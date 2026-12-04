@@ -84,7 +84,12 @@
     schedule();
   }
 
-  function cleanup() {
+  function handlePageShow(event) {
+    if (event.persisted) schedule();
+  }
+
+  function cleanup(event) {
+    if (event.persisted) return;
     disposed = true;
     if (frame) cancelAnimationFrame(frame);
     frame = 0;
@@ -92,12 +97,14 @@
     window.removeEventListener('scroll', schedule);
     window.removeEventListener('resize', handleResize);
     window.removeEventListener('pagehide', cleanup);
+    window.removeEventListener('pageshow', handlePageShow);
     reducedMotion.removeEventListener?.('change', schedule);
   }
 
   window.addEventListener('scroll', schedule, { passive: true });
   window.addEventListener('resize', handleResize, { passive: true });
-  window.addEventListener('pagehide', cleanup, { once: true });
+  window.addEventListener('pagehide', cleanup);
+  window.addEventListener('pageshow', handlePageShow);
   reducedMotion.addEventListener?.('change', schedule);
   if ('ResizeObserver' in window) {
     resizeObserver = new ResizeObserver(schedule);

@@ -187,7 +187,6 @@
   }
 
   visual.addEventListener('pointermove', event => {
-    if (event.pointerType === 'touch') return;
     const bounds = visual.getBoundingClientRect();
     const next = {
       x: (event.clientX - bounds.left) * width / Math.max(1, bounds.width),

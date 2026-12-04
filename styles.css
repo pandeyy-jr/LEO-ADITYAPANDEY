@@ -708,12 +708,29 @@ body.has-footer-reveal .contact-section.is-visible .footer-social:nth-child(4){t
 
 .journey-arrow{display:none}
 .journey-arrow:focus-visible{outline:2px solid var(--lime);outline-offset:3px}
+@media(min-width:621px) and (max-width:900px){
+  .split-section{min-height:700px}
+  .split-heading{align-self:start;margin:0 auto;padding-top:104px}
+  .split-lion,.split-person{height:43%;bottom:0}
+  .split-lion{left:-10%}
+  .split-person{right:-8%}
+  .split-heading>div:first-child .lime-square{position:relative;left:11vw}
+  .split-heading>div:last-child .lime-square{position:relative;right:11vw}
+}
 @media(max-width:620px){
-  .hero-visual{width:100%;max-width:none}
+  .hero-visual{width:100%;max-width:none;touch-action:pan-y}
+  .split-section{min-height:580px}
+  .split-heading{margin:0 auto;padding-bottom:0}
+  .milestones-section{padding-top:60px}
   .journey-controls{grid-template-columns:auto minmax(36px,1fr) 34px 34px;align-items:center;gap:8px}
   .journey-arrow{display:grid;place-items:center;width:34px;height:34px;border:1px solid #ffffff59;border-radius:50%;background:#171a14;color:var(--paper);font-size:17px;cursor:pointer;touch-action:manipulation}
   .journey-hint{grid-column:1/-1;justify-self:start;max-width:100%;font-size:6px;line-height:1.5;text-align:left}
   .milestone-grid{overscroll-behavior-x:contain}
   .milestone-card{will-change:auto}
   .milestone-grid.is-dragging .milestone-card{will-change:transform,opacity}
+}
+
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .hero-scroll-marquee span{animation:none}
 }
